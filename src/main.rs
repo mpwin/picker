@@ -12,11 +12,37 @@ fn main() {
         std::process::exit(1);
     });
 
-    dbg!(yaml_data);
+    let leaves = collect_leaves(&yaml_data);
+
+    dbg!(leaves);
 }
 
 fn load_yaml(path: &str) -> Result<Vec<Yaml>, Box<dyn std::error::Error>> {
     let contents = fs::read_to_string(path)?;
     let docs = Yaml::load_from_str(&contents)?;
     Ok(docs)
+}
+
+fn collect_leaves<'a>(yaml_docs: &'a Vec<Yaml<'a>>) -> Vec<&'a Yaml<'a>> {
+    fn recurse<'a>(node: &'a Yaml<'a>, leaves: &mut Vec<&'a Yaml<'a>>) {
+        match node {
+            Yaml::Mapping(map) => {
+                for (_key, val) in map {
+                    recurse(val, leaves);
+                }
+            }
+            Yaml::Sequence(seq) => {
+                for item in seq {
+                    recurse(item, leaves);
+                }
+            }
+            leaf => leaves.push(leaf),
+        }
+    }
+
+    let mut leaves = Vec::new();
+    for doc in yaml_docs {
+        recurse(doc, &mut leaves);
+    }
+    leaves
 }
