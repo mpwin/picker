@@ -9,15 +9,28 @@ fn main() {
     let args = env::args().collect::<Vec<String>>();
     let path = Path::new(args.get(1).expect("path argument is required"));
 
-    let yaml_data = load_yaml(path).unwrap_or_else(|e| {
-        eprintln!("Error loading {}: {}", path.display(), e);
-        std::process::exit(1);
-    });
+    gather_leaves(path);
 
-    let leaves = collect_leaves(&yaml_data);
-    let pick = leaves.choose(&mut rand::rng()).unwrap();
+    // let pick = leaves.choose(&mut rand::rng()).unwrap();
+    // dbg!(pick);
+}
 
-    dbg!(pick);
+fn gather_leaves(path: &Path) {
+    if path.is_dir() {
+        for entry in path.read_dir().expect("path.read_dir() failed") {
+            if let Ok(entry) = entry {
+                gather_leaves(&entry.path());
+            }
+        }
+    }
+
+    if path.extension().is_some_and(|str| str == "yaml") {
+        let yaml_data = load_yaml(path).unwrap_or_else(|e| {
+            eprintln!("Error loading {}: {}", path.display(), e);
+            std::process::exit(1);
+        });
+        println!("{}", path.display());
+    }
 }
 
 fn load_yaml(path: &Path) -> Result<Vec<Yaml>, Box<dyn std::error::Error>> {
