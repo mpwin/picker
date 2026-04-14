@@ -1,6 +1,7 @@
 use std::env;
 use std::fs;
 
+use rand::seq::IndexedRandom;
 use saphyr::{LoadableYamlNode, Yaml};
 
 fn main() {
@@ -13,8 +14,9 @@ fn main() {
     });
 
     let leaves = collect_leaves(&yaml_data);
+    let pick = leaves.choose(&mut rand::rng()).unwrap();
 
-    dbg!(leaves);
+    dbg!(pick);
 }
 
 fn load_yaml(path: &str) -> Result<Vec<Yaml>, Box<dyn std::error::Error>> {
