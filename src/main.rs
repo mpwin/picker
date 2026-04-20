@@ -15,9 +15,15 @@ enum LeafValue {
     Null,
 }
 
+#[derive(Clone, Debug)]
+enum PathNode {
+    Key(String),
+}
+
 #[derive(Debug)]
 struct Leaf {
     value: LeafValue,
+    path: Vec<PathNode>,
 }
 
 fn main() {
@@ -53,39 +59,44 @@ fn gather_leaves_from_file(path: &Path, leaves: &mut Vec<Leaf>) -> Result<(), Bo
     let yaml_docs = Yaml::load_from_str(&file_contents)?;
 
     for doc in yaml_docs {
-        gather_leaves_from_node(&doc, leaves);
+        let mut path_nodes = Vec::new();
+        gather_leaves_from_node(&doc, leaves, &mut path_nodes);
     }
     Ok(())
 }
 
-fn gather_leaves_from_node(node: &Yaml, leaves: &mut Vec<Leaf>) {
+fn gather_leaves_from_node(node: &Yaml, leaves: &mut Vec<Leaf>, path_nodes: &mut Vec<PathNode>) {
     match node {
         Yaml::Mapping(mapping) => {
-            for (_key, val) in mapping {
-                gather_leaves_from_node(val, leaves);
+            for (key, val) in mapping {
+                if let Yaml::Value(Scalar::String(s)) = key {
+                    path_nodes.push(PathNode::Key(s.to_string()));
+                    gather_leaves_from_node(val, leaves, path_nodes);
+                    path_nodes.pop();
+                }
             }
         }
         Yaml::Sequence(sequence) => {
             for item in sequence {
-                gather_leaves_from_node(item, leaves);
+                gather_leaves_from_node(item, leaves, path_nodes);
             }
         }
         Yaml::Value(scalar) => {
             match scalar {
                 Scalar::String(s) => {
-                    leaves.push(Leaf { value: LeafValue::String(s.to_string()) });
+                    leaves.push(Leaf { value: LeafValue::String(s.to_string()), path: path_nodes.clone() });
                 }
                 Scalar::Integer(i) => {
-                    leaves.push(Leaf { value: LeafValue::Integer(*i) });
+                    leaves.push(Leaf { value: LeafValue::Integer(*i), path: path_nodes.clone() });
                 }
                 Scalar::FloatingPoint(f) => {
-                    leaves.push(Leaf { value: LeafValue::Float(**f) });
+                    leaves.push(Leaf { value: LeafValue::Float(**f), path: path_nodes.clone() });
                 }
                 Scalar::Boolean(b) => {
-                    leaves.push(Leaf { value: LeafValue::Boolean(*b) });
+                    leaves.push(Leaf { value: LeafValue::Boolean(*b), path: path_nodes.clone() });
                 }
                 Scalar::Null => {
-                    leaves.push(Leaf { value: LeafValue::Null });
+                    leaves.push(Leaf { value: LeafValue::Null, path: path_nodes.clone() });
                 }
             }
         }
