@@ -4,11 +4,20 @@ use std::fs;
 use std::path::Path;
 
 use rand::seq::IndexedRandom;
-use saphyr::{LoadableYamlNode, Yaml};
+use saphyr::{LoadableYamlNode, Scalar, Yaml};
+
+#[derive(Debug)]
+enum LeafValue {
+    String(String),
+    Integer(i64),
+    Float(f64),
+    Boolean(bool),
+    Null,
+}
 
 #[derive(Debug)]
 struct Leaf {
-    value: String,
+    value: LeafValue,
 }
 
 fn main() {
@@ -19,7 +28,7 @@ fn main() {
     gather_leaves(path, &mut leaves);
 
     let pick = leaves.choose(&mut rand::rng()).unwrap();
-    println!("{}", pick.value);
+    dbg!(pick);
 }
 
 fn gather_leaves(path: &Path, leaves: &mut Vec<Leaf>) {
@@ -62,8 +71,22 @@ fn gather_leaves_from_node(node: &Yaml, leaves: &mut Vec<Leaf>) {
             }
         }
         Yaml::Value(scalar) => {
-            if let Some(s) = scalar.as_str() {
-                leaves.push(Leaf { value: s.to_string() });
+            match scalar {
+                Scalar::String(s) => {
+                    leaves.push(Leaf { value: LeafValue::String(s.to_string()) });
+                }
+                Scalar::Integer(i) => {
+                    leaves.push(Leaf { value: LeafValue::Integer(*i) });
+                }
+                Scalar::FloatingPoint(f) => {
+                    leaves.push(Leaf { value: LeafValue::Float(**f) });
+                }
+                Scalar::Boolean(b) => {
+                    leaves.push(Leaf { value: LeafValue::Boolean(*b) });
+                }
+                Scalar::Null => {
+                    leaves.push(Leaf { value: LeafValue::Null });
+                }
             }
         }
         _ => {}
