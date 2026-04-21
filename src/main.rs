@@ -15,6 +15,18 @@ enum LeafValue {
     Null,
 }
 
+impl std::fmt::Display for LeafValue {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            LeafValue::String(s) => write!(f, "{s}"),
+            LeafValue::Integer(i) => write!(f, "{i}"),
+            LeafValue::Float(n) => write!(f, "{n}"),
+            LeafValue::Boolean(b) => write!(f, "{b}"),
+            LeafValue::Null => write!(f, "Null"),
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 enum Step {
     Directory(PathBuf),
@@ -22,10 +34,31 @@ enum Step {
     Key(String),
 }
 
+impl std::fmt::Display for Step {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Step::Directory(p) => write!(f, "{}", p.display()),
+            Step::File(p) => write!(f, "{}", p.display()),
+            Step::Key(s) => write!(f, "{s}"),
+        }
+    }
+}
+
 #[derive(Debug)]
 struct Leaf {
     value: LeafValue,
     steps: Vec<Step>,
+}
+
+impl std::fmt::Display for Leaf {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let steps = self.steps
+            .iter()
+            .map(|s| s.to_string())
+            .collect::<Vec<_>>()
+            .join(" > ");
+        write!(f, "{} : {}", steps, self.value)
+    }
 }
 
 fn main() {
@@ -37,7 +70,7 @@ fn main() {
     walk(path, &mut leaves, &mut steps);
 
     let pick = leaves.choose(&mut rand::rng()).unwrap();
-    dbg!(pick);
+    println!("{pick}");
 }
 
 fn walk(path: &Path, leaves: &mut Vec<Leaf>, steps: &mut Vec<Step>) {
