@@ -68,6 +68,7 @@ fn main() {
     let mut leaves = Vec::new();
     let mut steps = Vec::new();
     walk(path, &mut leaves, &mut steps);
+    println!("Uniform Pick | {} Leaves", leaves.len());
 
     let pick = leaves.choose(&mut rand::rng()).unwrap();
     println!("{pick}");
