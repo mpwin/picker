@@ -7,7 +7,7 @@ fn main() {
 
     let mut leaves: Vec<picker::Leaf> = Vec::new();
     let mut steps: Vec<picker::Step> = Vec::new();
-    picker::walk(path, &mut leaves, &mut steps);
+    picker::gather_leaves(path, &mut leaves, &mut steps);
     println!("Uniform Pick | {} Leaves", leaves.len());
 
     let pick = picker::pick(&leaves);

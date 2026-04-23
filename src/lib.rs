@@ -61,12 +61,12 @@ impl std::fmt::Display for Leaf {
     }
 }
 
-pub fn walk(path: &Path, leaves: &mut Vec<Leaf>, steps: &mut Vec<Step>) {
+pub fn gather_leaves(path: &Path, leaves: &mut Vec<Leaf>, steps: &mut Vec<Step>) {
     if path.is_dir() {
         steps.push(Step::Directory(path.to_path_buf()));
         for entry in path.read_dir().expect("path.read_dir() failed") {
             if let Ok(entry) = entry {
-                walk(&entry.path(), leaves, steps);
+                gather_leaves(&entry.path(), leaves, steps);
             }
         }
         steps.pop();
