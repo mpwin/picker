@@ -37,8 +37,8 @@ enum Step {
 impl std::fmt::Display for Step {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            Step::Directory(p) => write!(f, "{}", p.display()),
-            Step::File(p) => write!(f, "{}", p.display()),
+            Step::Directory(p) => write!(f, "{}", p.file_name().unwrap().to_string_lossy()),
+            Step::File(p) => write!(f, "{}", p.file_stem().unwrap().to_string_lossy()),
             Step::Key(s) => write!(f, "{s}"),
         }
     }
