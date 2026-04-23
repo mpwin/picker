@@ -2,6 +2,7 @@ use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use rand::seq::IndexedRandom;
 use saphyr::{LoadableYamlNode, Scalar, Yaml};
 
 #[derive(Debug)]
@@ -145,4 +146,9 @@ fn gather_leaves_from_node(node: &Yaml, leaves: &mut Vec<Leaf>, steps: &mut Vec<
         },
         _ => {}
     }
+}
+
+pub fn pick(leaves: &Vec<Leaf>) -> &Leaf {
+    let mut rng = rand::rng();
+    leaves.choose(&mut rng).unwrap()
 }
