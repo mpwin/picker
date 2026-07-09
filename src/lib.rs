@@ -155,7 +155,7 @@ fn gather_leaves_from_node(node: &Yaml, leaves: &mut Vec<Leaf>, steps: &mut Vec<
     }
 }
 
-pub fn pick(leaves: &Vec<Leaf>) -> &Leaf {
+pub fn pick(leaves: &[Leaf]) -> &Leaf {
     let mut rng = rand::rng();
     leaves.choose(&mut rng).unwrap()
 }
