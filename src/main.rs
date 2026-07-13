@@ -12,6 +12,7 @@ fn main() {
     let leaves = gather::gather_leaves(&path);
     println!("Uniform Pick | {} Leaves", leaves.len());
 
-    let pick = pick::pick(&leaves);
-    println!("{pick}");
+    if let Some(pick) = pick::pick(&leaves) {
+        println!("{pick}");
+    }
 }
