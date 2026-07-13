@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::Path;
 
 #[derive(Debug)]
 pub struct Leaf {
@@ -11,7 +11,7 @@ impl std::fmt::Display for Leaf {
         let steps = self
             .steps
             .iter()
-            .map(|s| s.to_string())
+            .map(Step::name)
             .collect::<Vec<_>>()
             .join(" > ");
         write!(f, "{} : {}", steps, self.value)
@@ -41,17 +41,23 @@ impl std::fmt::Display for LeafValue {
 
 #[derive(Clone, Debug)]
 pub enum Step {
-    Directory(PathBuf),
-    File(PathBuf),
+    Directory(String),
+    File(String),
     Key(String),
 }
 
-impl std::fmt::Display for Step {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+impl Step {
+    pub fn from_directory(path: &Path) -> Self {
+        Step::Directory(path.file_name().unwrap().to_string_lossy().into_owned())
+    }
+
+    pub fn from_file(path: &Path) -> Self {
+        Step::File(path.file_stem().unwrap().to_string_lossy().into_owned())
+    }
+
+    fn name(&self) -> &str {
         match self {
-            Step::Directory(p) => write!(f, "{}", p.file_name().unwrap().to_string_lossy()),
-            Step::File(p) => write!(f, "{}", p.file_stem().unwrap().to_string_lossy()),
-            Step::Key(s) => write!(f, "{s}"),
+            Step::Directory(s) | Step::File(s) | Step::Key(s) => s,
         }
     }
 }

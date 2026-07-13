@@ -15,7 +15,7 @@ pub fn gather_leaves(path: &Path) -> Vec<Leaf> {
 
 fn gather_into(path: &Path, leaves: &mut Vec<Leaf>, steps: &mut Vec<Step>) {
     if path.is_dir() {
-        steps.push(Step::Directory(path.to_path_buf()));
+        steps.push(Step::from_directory(path));
         for entry in path.read_dir().expect("path.read_dir() failed") {
             if let Ok(entry) = entry {
                 gather_into(&entry.path(), leaves, steps);
@@ -25,7 +25,7 @@ fn gather_into(path: &Path, leaves: &mut Vec<Leaf>, steps: &mut Vec<Step>) {
     }
 
     if path.extension().is_some_and(|s| s == "yaml") {
-        steps.push(Step::File(path.to_path_buf()));
+        steps.push(Step::from_file(path));
         gather_leaves_from_file(path, leaves, steps).unwrap_or_else(|e| {
             eprintln!("Error loading {}: {}", path.display(), e);
             std::process::exit(1);
