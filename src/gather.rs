@@ -1,65 +1,10 @@
 use std::error::Error;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use rand::seq::IndexedRandom;
 use saphyr::{LoadableYamlNode, Scalar, Yaml};
 
-#[derive(Debug)]
-enum LeafValue {
-    String(String),
-    Integer(i64),
-    Float(f64),
-    Boolean(bool),
-    Null,
-}
-
-impl std::fmt::Display for LeafValue {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match self {
-            LeafValue::String(s) => write!(f, "{s}"),
-            LeafValue::Integer(i) => write!(f, "{i}"),
-            LeafValue::Float(n) => write!(f, "{n}"),
-            LeafValue::Boolean(b) => write!(f, "{b}"),
-            LeafValue::Null => write!(f, "Null"),
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub enum Step {
-    Directory(PathBuf),
-    File(PathBuf),
-    Key(String),
-}
-
-impl std::fmt::Display for Step {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match self {
-            Step::Directory(p) => write!(f, "{}", p.file_name().unwrap().to_string_lossy()),
-            Step::File(p) => write!(f, "{}", p.file_stem().unwrap().to_string_lossy()),
-            Step::Key(s) => write!(f, "{s}"),
-        }
-    }
-}
-
-#[derive(Debug)]
-pub struct Leaf {
-    value: LeafValue,
-    steps: Vec<Step>,
-}
-
-impl std::fmt::Display for Leaf {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let steps = self
-            .steps
-            .iter()
-            .map(|s| s.to_string())
-            .collect::<Vec<_>>()
-            .join(" > ");
-        write!(f, "{} : {}", steps, self.value)
-    }
-}
+use crate::leaf::{Leaf, LeafValue, Step};
 
 pub fn gather_leaves(path: &Path) -> Vec<Leaf> {
     let mut leaves: Vec<Leaf> = Vec::new();
@@ -153,9 +98,4 @@ fn gather_leaves_from_node(node: &Yaml, leaves: &mut Vec<Leaf>, steps: &mut Vec<
         },
         _ => {}
     }
-}
-
-pub fn pick(leaves: &[Leaf]) -> &Leaf {
-    let mut rng = rand::rng();
-    leaves.choose(&mut rng).unwrap()
 }

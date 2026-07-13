@@ -1,3 +1,7 @@
+mod gather;
+mod leaf;
+mod pick;
+
 use std::env;
 use std::path::Path;
 
@@ -5,9 +9,9 @@ fn main() {
     let args = env::args().collect::<Vec<String>>();
     let path = Path::new(args.get(1).expect("path argument is required"));
 
-    let leaves = picker::gather_leaves(&path);
+    let leaves = gather::gather_leaves(&path);
     println!("Uniform Pick | {} Leaves", leaves.len());
 
-    let pick = picker::pick(&leaves);
+    let pick = pick::pick(&leaves);
     println!("{pick}");
 }
