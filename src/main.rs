@@ -10,7 +10,8 @@ fn main() {
     let args = env::args().collect::<Vec<String>>();
     let path = Path::new(args.get(1).expect("path argument is required"));
 
-    let _tree = tree::Tree::build(path);
+    let tree = tree::Tree::build(path);
+    let _tree_leaves = tree.leaves();
 
     let leaves = gather::gather_leaves(&path);
     println!("Uniform Pick | {} Leaves", leaves.len());

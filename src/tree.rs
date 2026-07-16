@@ -10,6 +10,13 @@ impl Tree {
     pub fn build(path: &Path) -> Self {
         Tree { root: Node::from_path(path) }
     }
+
+    pub fn leaves(&self) -> Vec<Leaf<'_>> {
+        let mut leaves = Vec::new();
+        let mut steps = Vec::new();
+        self.root.collect_leaves(&mut leaves, &mut steps);
+        leaves
+    }
 }
 
 struct Node {
@@ -80,6 +87,27 @@ impl Node {
         };
         Node { kind, step }
     }
+
+    fn collect_leaves<'a>(&'a self, leaves: &mut Vec<Leaf<'a>>, steps: &mut Vec<&'a Step>) {
+        if let Some(step) = &self.step {
+            steps.push(step);
+        }
+
+        match &self.kind {
+            NodeKind::Branch(children) => {
+                for child in children {
+                    child.collect_leaves(leaves, steps);
+                }
+            }
+            NodeKind::Leaf(value) => {
+                leaves.push(Leaf { value, steps: steps.clone() });
+            }
+        }
+
+        if self.step.is_some() {
+            steps.pop();
+        }
+    }
 }
 
 enum NodeKind {
@@ -100,6 +128,11 @@ impl Step {
             _ => unreachable!(),
         }
     }
+}
+
+pub struct Leaf<'a> {
+    value: &'a LeafValue,
+    steps: Vec<&'a Step>,
 }
 
 enum LeafValue {
