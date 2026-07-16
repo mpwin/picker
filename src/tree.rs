@@ -128,11 +128,29 @@ impl Step {
             _ => unreachable!(),
         }
     }
+
+    fn name(&self) -> &str {
+        match self {
+            Step::Directory(s) | Step::File(s) | Step::Key(s) => s,
+        }
+    }
 }
 
 pub struct Leaf<'a> {
     value: &'a LeafValue,
     steps: Vec<&'a Step>,
+}
+
+impl std::fmt::Display for Leaf<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let steps = self
+            .steps
+            .iter()
+            .map(|step| step.name())
+            .collect::<Vec<_>>()
+            .join(" > ");
+        write!(f, "{} : {}", steps, self.value)
+    }
 }
 
 enum LeafValue {
@@ -151,6 +169,18 @@ impl LeafValue {
             Scalar::FloatingPoint(f) => LeafValue::Float(**f),
             Scalar::Boolean(b) => LeafValue::Boolean(*b),
             Scalar::Null => LeafValue::Null,
+        }
+    }
+}
+
+impl std::fmt::Display for LeafValue {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            LeafValue::String(s) => write!(f, "{s}"),
+            LeafValue::Integer(i) => write!(f, "{i}"),
+            LeafValue::Float(n) => write!(f, "{n}"),
+            LeafValue::Boolean(b) => write!(f, "{b}"),
+            LeafValue::Null => write!(f, "Null"),
         }
     }
 }

@@ -1,8 +1,12 @@
 use rand::seq::IndexedRandom;
 
-use crate::leaf::Leaf;
+use crate::tree::Tree;
 
-pub fn pick(leaves: &[Leaf]) -> Option<&Leaf> {
+pub fn uniform(tree: &Tree) {
     let mut rng = rand::rng();
-    leaves.choose(&mut rng)
+    let leaves = tree.leaves();
+    println!("Uniform Pick | {} Leaves", leaves.len());
+
+    let pick = leaves.choose(&mut rng).unwrap();
+    println!("{}", pick);
 }
