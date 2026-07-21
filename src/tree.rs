@@ -11,6 +11,27 @@ impl Tree {
         Tree { root: Node::from_path(path) }
     }
 
+    pub fn descend(&self, mut choose: impl FnMut(usize) -> usize) -> Option<Leaf<'_>> {
+        let mut node = &self.root;
+        let mut steps = Vec::new();
+
+        loop {
+            if let Some(step) = &node.step {
+                steps.push(step);
+            }
+
+            match &node.kind {
+                NodeKind::Branch(children) => {
+                    let child = children.get(choose(children.len())).unwrap();
+                    node = child;
+                }
+                NodeKind::Leaf(value) => {
+                    return Some(Leaf { value, steps })
+                }
+            }
+        }
+    }
+
     pub fn leaves(&self) -> Vec<Leaf<'_>> {
         let mut leaves = Vec::new();
         let mut steps = Vec::new();

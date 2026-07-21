@@ -12,5 +12,9 @@ fn main() {
 
     let tree = Tree::build(path);
 
-    pick::uniform(&tree);
+    if args.iter().any(|arg| arg == "-h") {
+        pick::hierarchical(&tree);
+    } else {
+        pick::uniform(&tree);
+    }
 }
