@@ -48,7 +48,20 @@ impl Node {
     }
 
     fn from_file(path: &Path) -> Self {
-        Node::from_yaml_file(path)
+        match path.extension().and_then(|ext| ext.to_str()) {
+            Some("txt") => Node::from_text_file(path),
+            Some("yaml") => Node::from_yaml_file(path),
+            _ => unreachable!(),
+        }
+    }
+
+    fn from_text_file(path: &Path) -> Self {
+        let file_contents = std::fs::read_to_string(path).unwrap();
+
+        Node {
+            kind: NodeKind::Leaf(LeafValue::Text(file_contents)),
+            step: Some(Step::File(stem(path))),
+        }
     }
 
     fn from_yaml_file(path: &Path) -> Self {
@@ -154,6 +167,7 @@ impl std::fmt::Display for Leaf<'_> {
 }
 
 enum LeafValue {
+    Text(String),
     String(String),
     Integer(i64),
     Float(f64),
@@ -176,6 +190,7 @@ impl LeafValue {
 impl std::fmt::Display for LeafValue {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
+            LeafValue::Text(s) => write!(f, "\n\n{s}"),
             LeafValue::String(s) => write!(f, "{s}"),
             LeafValue::Integer(i) => write!(f, "{i}"),
             LeafValue::Float(n) => write!(f, "{n}"),
