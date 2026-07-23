@@ -70,9 +70,9 @@ impl Node {
 
     fn from_file(path: &Path) -> Self {
         match path.extension().and_then(|ext| ext.to_str()) {
-            Some("txt") => Node::from_text_file(path),
-            Some("yaml") => Node::from_yaml_file(path),
-            _ => unreachable!(),
+            Some("txt") | Some("text") => Node::from_text_file(path),
+            Some("yml") | Some("yaml") => Node::from_yaml_file(path),
+            _ => unreachable!("unsupported file type: {}", path.display()),
         }
     }
 
