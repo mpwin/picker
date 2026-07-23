@@ -183,7 +183,8 @@ impl std::fmt::Display for Leaf<'_> {
             .map(|step| step.name())
             .collect::<Vec<_>>()
             .join(" > ");
-        write!(f, "{} : {}", steps, self.value)
+        let separator = if self.value.is_block() { "\n\n" } else { " : " };
+        write!(f, "{}{}{}", steps, separator, self.value)
     }
 }
 
@@ -206,12 +207,16 @@ impl LeafValue {
             Scalar::Null => LeafValue::Null,
         }
     }
+
+    fn is_block(&self) -> bool {
+        matches!(self, LeafValue::Text(_))
+    }
 }
 
 impl std::fmt::Display for LeafValue {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
-            LeafValue::Text(s) => write!(f, "\n\n{s}"),
+            LeafValue::Text(s) => write!(f, "{s}"),
             LeafValue::String(s) => write!(f, "{s}"),
             LeafValue::Integer(i) => write!(f, "{i}"),
             LeafValue::Float(n) => write!(f, "{n}"),
