@@ -1,20 +1,33 @@
 mod pick;
 mod tree;
 
-use std::env;
-use std::path::Path;
+use std::path::PathBuf;
+
+use clap::{Parser, ValueEnum};
 
 use tree::Tree;
 
+#[derive(Parser)]
+#[command(about = "Pick a random leaf from a tree of files.")]
+struct Args {
+    path: PathBuf,
+
+    #[arg(short, long, default_value = "uniform")]
+    mode: Mode,
+}
+
+#[derive(Clone, ValueEnum)]
+enum Mode {
+    Hierarchical,
+    Uniform,
+}
+
 fn main() {
-    let args = env::args().collect::<Vec<String>>();
-    let path = Path::new(args.get(1).expect("path argument is required"));
+    let args = Args::parse();
+    let tree = Tree::build(&args.path);
 
-    let tree = Tree::build(path);
-
-    if args.iter().any(|arg| arg == "-h") {
-        pick::hierarchical(&tree);
-    } else {
-        pick::uniform(&tree);
+    match args.mode {
+        Mode::Hierarchical => pick::hierarchical(&tree),
+        Mode::Uniform => pick::uniform(&tree),
     }
 }
