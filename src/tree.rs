@@ -77,10 +77,10 @@ impl Node {
     }
 
     fn from_text_file(path: &Path) -> Self {
-        let file_contents = std::fs::read_to_string(path).unwrap();
+        let text = std::fs::read_to_string(path).unwrap();
 
         Node {
-            kind: NodeKind::Leaf(LeafValue::Text(file_contents)),
+            kind: NodeKind::Leaf(LeafValue::Text(text.trim().to_string())),
             step: Some(Step::File(stem(path))),
         }
     }
